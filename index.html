@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICT Management System | Dashboard</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        /* Custom Properties & Base Styles */
+        :root {
+            --glass-bg-light: rgba(255, 255, 255, 0.4);
+            --glass-border-light: rgba(255, 255, 255, 0.5);
+            --glass-shadow-light: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
+            
+            --glass-bg-dark: rgba(15, 23, 42, 0.6);
+            --glass-border-dark: rgba(255, 255, 255, 0.08);
+            --glass-shadow-dark: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            margin: 0;
+            overflow-x: hidden;
+            transition: color 0.3s ease;
+        }
+
+        /* Animated Gradients */
+        .animated-bg {
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            transition: opacity 0.5s ease;
+        }
+
+        .bg-light-mode {
+            background-image: linear-gradient(-45deg, #e0f2fe, #fdf4ff, #eef2ff, #f0f9ff);
+            opacity: 1;
+        }
+
+        .bg-dark-mode {
+            background-image: linear-gradient(-45deg, #0f172a, #1e1b4b, #312e81, #020617);
+            opacity: 0;
+        }
+
+        html.dark .bg-light-mode { opacity: 0; }
+        html.dark .bg-dark-mode { opacity: 1; }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Glassmorphism Classes */
+        .glass {
+            background: var(--glass-bg-light);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border-light);
+            box-shadow: var(--glass-shadow-light);
+        }
+
+        html.dark .glass {
+            background: var(--glass-bg-dark);
+            border: 1px solid var(--glass-border-dark);
+            box-shadow: var(--glass-shadow-dark);
+        }
+
+        .glass-card {
+            background: var(--glass-bg-light);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border-light);
+            box-shadow: var(--glass-shadow-light);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        html.dark .glass-card {
+            background: var(--glass-bg-dark);
+            border: 1px solid var(--glass-border-dark);
+            box-shadow: var(--glass-shadow-dark);
+        }
+
+        .glass-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.2);
+        }
+        
+        html.dark .glass-card:hover {
+            box-shadow: 0 20px 40px -10px rgba(0,0,0,0.6);
+            border-color: rgba(255,255,255,0.2);
+        }
+
+        /* Loading Screen */
+        #loader {
+            position: fixed;
+            inset: 0;
+            background: #ffffff;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.6s ease, visibility 0.6s ease;
+        }
+
+        html.dark #loader {
+            background: #0f172a;
+        }
+
+        .loader-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(14, 165, 233, 0.2);
+            border-top-color: #0ea5e9;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Fade in animation */
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease backwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Delay utilities */
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        .delay-400 { animation-delay: 400ms; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.5);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(107, 114, 128, 0.8);
+        }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-100 antialiased selection:bg-brand-500 selection:text-white">
+
+    <!-- Backgrounds -->
+    <div class="animated-bg bg-light-mode"></div>
+    <div class="animated-bg bg-dark-mode"></div>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <div class="flex flex-col items-center">
+            <div class="loader-spinner mb-4"></div>
+            <h2 class="text-xl font-semibold text-slate-800 dark:text-white tracking-wide">Loading System...</h2>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 transition-all duration-300 pt-4 px-4 sm:px-6 lg:px-8">
+        <div class="glass max-w-7xl mx-auto rounded-2xl px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="bg-gradient-to-tr from-brand-600 to-indigo-600 p-2 rounded-xl text-white shadow-lg">
+                    <i data-lucide="monitor-play"></i>
+                </div>
+                <span class="font-bold text-xl tracking-tight hidden sm:block">ICT Management</span>
+                <span class="font-bold text-xl tracking-tight sm:hidden">ICT</span>
+            </div>
+            
+            <div class="flex items-center gap-4 sm:gap-6">
+                <div class="hidden md:flex items-center gap-4 text-sm font-medium">
+                    <span id="live-date" class="text-slate-500 dark:text-slate-400"></span>
+                    <span class="w-1 h-1 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                    <span id="live-time" class="text-brand-600 dark:text-brand-400 font-bold w-20"></span>
+                </div>
+                
+                <button id="theme-toggle" class="p-2.5 rounded-xl hover:bg-slate-200/50 dark:hover:bg-slate-700/50 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    <i data-lucide="sun" id="theme-icon-light" class="hidden w-5 h-5 text-amber-500"></i>
+                    <i data-lucide="moon" id="theme-icon-dark" class="w-5 h-5 text-indigo-400"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="relative z-10 pt-32 pb-20 px-4 sm:px-6 lg:px-8 min-h-screen flex flex-col items-center justify-center">
+        
+        <!-- Hero Section -->
+        <header class="text-center max-w-4xl mx-auto mb-16 fade-in-up">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full glass mb-6 text-sm font-semibold text-brand-600 dark:text-brand-400">
+                <span class="relative flex h-2 w-2">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-brand-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2 w-2 bg-brand-500"></span>
+                </span>
+                System Online & Active
+            </div>
+            <h1 class="text-5xl md:text-7xl font-extrabold tracking-tight mb-6 text-transparent bg-clip-text bg-gradient-to-r from-slate-900 to-slate-600 dark:from-white dark:to-slate-400">
+                Welcome to <br/>
+                <span class="bg-clip-text text-transparent bg-gradient-to-r from-brand-600 to-indigo-600 dark:from-brand-400 dark:to-indigo-400">ICT Management System</span>
+            </h1>
+            <p class="text-lg md:text-xl text-slate-600 dark:text-slate-300 mb-10 max-w-2xl mx-auto leading-relaxed">
+                Manage Student Attendance and Centre Accounts Efficiently. Streamline your computer academy operations from one centralized dashboard.
+            </p>
+            <button onclick="document.getElementById('dashboard').scrollIntoView({behavior: 'smooth'})" 
+                class="group relative inline-flex items-center justify-center gap-3 px-8 py-4 font-bold text-white transition-all duration-300 bg-slate-900 dark:bg-brand-600 rounded-2xl hover:bg-slate-800 dark:hover:bg-brand-500 hover:shadow-xl hover:shadow-brand-500/20 focus:outline-none focus:ring-4 focus:ring-brand-500/30 overflow-hidden">
+                <span class="absolute inset-0 w-full h-full -mt-1 rounded-lg opacity-30 bg-gradient-to-b from-transparent via-transparent to-black"></span>
+                <span class="relative z-10 flex items-center gap-2">
+                    Open Dashboard 
+                    <i data-lucide="arrow-down" class="w-5 h-5 group-hover:translate-y-1 transition-transform"></i>
+                </span>
+            </button>
+        </header>
+
+        <!-- Stats Section (Aesthetic) -->
+        <section class="w-full max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6 mb-16 fade-in-up delay-100">
+            <div class="glass rounded-2xl p-6 text-center">
+                <h3 class="text-3xl font-bold text-slate-800 dark:text-white mb-1">Active</h3>
+                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">System Status</p>
+            </div>
+            <div class="glass rounded-2xl p-6 text-center">
+                <h3 class="text-3xl font-bold text-slate-800 dark:text-white mb-1">2</h3>
+                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Active Batches</p>
+            </div>
+            <div class="glass rounded-2xl p-6 text-center">
+                <h3 class="text-3xl font-bold text-slate-800 dark:text-white mb-1">Secure</h3>
+                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Data Connection</p>
+            </div>
+            <div class="glass rounded-2xl p-6 text-center">
+                <h3 class="text-3xl font-bold text-slate-800 dark:text-white mb-1" id="current-year">2026</h3>
+                <p class="text-sm font-medium text-slate-500 dark:text-slate-400">Academic Year</p>
+            </div>
+        </section>
+
+        <!-- Dashboard Section (Interactive Cards) -->
+        <section id="dashboard" class="w-full max-w-7xl mx-auto scroll-mt-32">
+            <div class="flex items-center gap-3 mb-8 fade-in-up delay-200">
+                <div class="p-2 rounded-lg bg-brand-100 dark:bg-brand-900/50 text-brand-600 dark:text-brand-400">
+                    <i data-lucide="layout-dashboard"></i>
+                </div>
+                <h2 class="text-2xl font-bold">Quick Actions</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+                
+                <!-- Button 1: Morning Attendance -->
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSd6uRNtVRFcivwHnUMJHtzjN_AeZ-od7zRWlcI4uJiOPFqr9g/viewform" target="_blank" rel="noopener noreferrer" class="glass-card group flex flex-col h-full rounded-3xl p-8 fade-in-up delay-200 relative overflow-hidden text-left hover:border-brand-400/50">
+                    <!-- Decorative background element -->
+                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-gradient-to-br from-amber-400/20 to-orange-500/0 rounded-full blur-2xl group-hover:bg-amber-400/30 transition-all duration-500"></div>
+                    
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-900/40 dark:to-orange-900/40 flex items-center justify-center shadow-inner mb-6 relative z-10 border border-amber-200/50 dark:border-amber-700/50 group-hover:scale-110 transition-transform duration-300">
+                        <i data-lucide="sun-dim" class="w-8 h-8 text-amber-600 dark:text-amber-400"></i>
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold mb-3 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">Morning Student Attendance</h3>
+                    <p class="text-slate-600 dark:text-slate-400 flex-grow leading-relaxed">
+                        Record daily attendance, track absent students, and manage punctuality for the morning batch.
+                    </p>
+                    
+                    <div class="mt-8 flex items-center text-sm font-bold text-amber-600 dark:text-amber-400 group-hover:gap-3 transition-all duration-300 gap-2">
+                        Open Portal <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </div>
+                </a>
+
+                <!-- Button 2: Evening Attendance -->
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSewHHE-c0HbbGEFv4DGmN5wsCv4XbmqhAh6YTqqzisRANhmCg/viewform" target="_blank" rel="noopener noreferrer" class="glass-card group flex flex-col h-full rounded-3xl p-8 fade-in-up delay-300 relative overflow-hidden text-left hover:border-indigo-400/50">
+                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-gradient-to-br from-indigo-400/20 to-purple-500/0 rounded-full blur-2xl group-hover:bg-indigo-400/30 transition-all duration-500"></div>
+                    
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-100 to-purple-100 dark:from-indigo-900/40 dark:to-purple-900/40 flex items-center justify-center shadow-inner mb-6 relative z-10 border border-indigo-200/50 dark:border-indigo-700/50 group-hover:scale-110 transition-transform duration-300">
+                        <i data-lucide="users" class="w-8 h-8 text-indigo-600 dark:text-indigo-400"></i>
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold mb-3 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Evening Student Attendance</h3>
+                    <p class="text-slate-600 dark:text-slate-400 flex-grow leading-relaxed">
+                        Record daily attendance, monitor late arrivals, and manage student presence for the evening batch.
+                    </p>
+                    
+                    <div class="mt-8 flex items-center text-sm font-bold text-indigo-600 dark:text-indigo-400 group-hover:gap-3 transition-all duration-300 gap-2">
+                        Open Portal <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </div>
+                </a>
+
+                <!-- Button 3: Accounts & Money -->
+                <a href="https://docs.google.com/forms/d/e/1FAIpQLSdggVeWqNx0oGXj0dcHiIqCimSd3PGM-jRGW1cxuQx5r0mzxA/viewform" target="_blank" rel="noopener noreferrer" class="glass-card group flex flex-col h-full rounded-3xl p-8 fade-in-up delay-400 relative overflow-hidden text-left hover:border-emerald-400/50">
+                    <div class="absolute -right-10 -top-10 w-40 h-40 bg-gradient-to-br from-emerald-400/20 to-teal-500/0 rounded-full blur-2xl group-hover:bg-emerald-400/30 transition-all duration-500"></div>
+                    
+                    <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-900/40 dark:to-teal-900/40 flex items-center justify-center shadow-inner mb-6 relative z-10 border border-emerald-200/50 dark:border-emerald-700/50 group-hover:scale-110 transition-transform duration-300">
+                        <i data-lucide="wallet" class="w-8 h-8 text-emerald-600 dark:text-emerald-400"></i>
+                    </div>
+                    
+                    <h3 class="text-2xl font-bold mb-3 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">Accounts & Money Management</h3>
+                    <p class="text-slate-600 dark:text-slate-400 flex-grow leading-relaxed">
+                        Manage student fees, track centre expenses, rent, electricity bills, and generate financial records.
+                    </p>
+                    
+                    <div class="mt-8 flex items-center text-sm font-bold text-emerald-600 dark:text-emerald-400 group-hover:gap-3 transition-all duration-300 gap-2">
+                        Open Portal <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </div>
+                </a>
+
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full py-8 mt-10 border-t border-slate-200/50 dark:border-slate-800/50 glass relative z-10">
+        <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2 text-slate-500 dark:text-slate-400">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+                <span class="font-medium">Secure Admin Panel</span>
+            </div>
+            <p class="text-slate-500 dark:text-slate-400 text-center font-medium">
+                © <span id="footer-year">2026</span> ICT Management System. All Rights Reserved.
+            </p>
+            <div class="flex items-center gap-4 text-slate-400">
+                <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                <span class="text-sm font-medium">Systems Operational</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // 1. Loading Screen Logic
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('loader');
+            setTimeout(() => {
+                loader.style.opacity = '0';
+                loader.style.visibility = 'hidden';
+            }, 500); // Small delay to show smooth loading
+        });
+
+        // 2. Dark Mode Toggle Logic
+        const themeToggleBtn = document.getElementById('theme-toggle');
+        const darkIcon = document.getElementById('theme-icon-dark');
+        const lightIcon = document.getElementById('theme-icon-light');
+        const htmlElement = document.documentElement;
+
+        // Check local storage or system preference
+        const isDarkMode = localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+        // Apply initial theme
+        if (isDarkMode) {
+            htmlElement.classList.add('dark');
+            darkIcon.classList.add('hidden');
+            lightIcon.classList.remove('hidden');
+        } else {
+            htmlElement.classList.remove('dark');
+            lightIcon.classList.add('hidden');
+            darkIcon.classList.remove('hidden');
+        }
+
+        // Toggle Event Listener
+        themeToggleBtn.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            const isDark = htmlElement.classList.contains('dark');
+            
+            // Toggle Icons
+            if (isDark) {
+                darkIcon.classList.add('hidden');
+                lightIcon.classList.remove('hidden');
+                localStorage.theme = 'dark';
+            } else {
+                lightIcon.classList.add('hidden');
+                darkIcon.classList.remove('hidden');
+                localStorage.theme = 'light';
+            }
+        });
+
+        // 3. Live Clock and Date Logic
+        function updateClock() {
+            const now = new Date();
+            
+            // Format Time
+            const timeOptions = { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true };
+            document.getElementById('live-time').textContent = now.toLocaleTimeString('en-US', timeOptions);
+            
+            // Format Date
+            const dateOptions = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' };
+            document.getElementById('live-date').textContent = now.toLocaleDateString('en-US', dateOptions);
+            
+            // Update Year dynamically where needed
+            document.getElementById('current-year').textContent = now.getFullYear();
+            document.getElementById('footer-year').textContent = now.getFullYear();
+        }
+
+        // Update clock immediately and then every second
+        updateClock();
+        setInterval(updateClock, 1000);
+
+        // 4. Subtle 3D tilt effect on Glass Cards
+        const cards = document.querySelectorAll('.glass-card');
+        
+        cards.forEach(card => {
+            card.addEventListener('mousemove', e => {
+                const rect = card.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                // Calculate rotation based on cursor position
+                const xPct = x / rect.width;
+                const yPct = y / rect.height;
+                const rotateX = (yPct - 0.5) * 5; // Max 5deg tilt
+                const rotateY = (xPct - 0.5) * -5;
+                
+                card.style.transform = `translateY(-8px) scale(1.02) perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            card.addEventListener('mouseleave', () => {
+                // Reset transform
+                card.style.transform = `translateY(0) scale(1) perspective(1000px) rotateX(0) rotateY(0)`;
+            });
+        });
+    </script>
+</body>
+</html>
